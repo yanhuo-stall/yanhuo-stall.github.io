@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>街头早餐摊 · 烟火食光</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage-backdrop">
+    <main class="game-shell" id="game-shell">
+      <!-- Background Illustration Layer -->
+      <div class="scene-layer" id="scene-layer">
+        <img class="scene-bg-img" id="scene-bg-img" src="assets/scene-bg.png" alt="早餐摊庭院场景" />
+
+        <!-- Warm Lantern Glows -->
+        <div class="lantern-glow lantern-glow-left" aria-hidden="true"></div>
+        <div class="lantern-glow lantern-glow-right" aria-hidden="true"></div>
+
+        <!-- Animated Steam Particles -->
+        <div class="steam-cluster steam-steamer" aria-hidden="true">
+          <span class="steam-wisp"></span>
+          <span class="steam-wisp delay-1"></span>
+          <span class="steam-wisp delay-2"></span>
+        </div>
+        <div class="steam-cluster steam-soymilk" aria-hidden="true">
+          <span class="steam-wisp"></span>
+          <span class="steam-wisp delay-1"></span>
+          <span class="steam-wisp delay-2"></span>
+        </div>
+
+        <!-- Staff Characters Behind Counter -->
+        <div class="staff-layer" id="staff-layer">
+          <div class="staff-actor staff-grandpa" id="staff-grandpa" title="王大爷 · 面点主厨">
+            <img src="assets/char-grandpa-chef.png" alt="王大爷" />
+          </div>
+          <div class="staff-actor staff-young-chef" id="staff-young-chef" title="阿杰 · 铁板煎饼手">
+            <img src="assets/char-young-chef.png" alt="阿杰" />
+          </div>
+        </div>
+
+        <!-- Countertop Props & Stock Badges -->
+        <div class="counter-prop-layer">
+          <!-- Left Steamer Badge -->
+          <button class="counter-badge counter-badge-steamer" id="counter-steamer-badge" title="蒸笼库存">
+            <span class="badge-icon-wrap" id="counter-steamer-icon"></span>
+            <span class="badge-count-pill" id="counter-steamer-count">×1</span>
+          </button>
+
+          <!-- Griddle Cooking Sizzle Indicator -->
+          <div class="griddle-sizzle-fx" id="griddle-sizzle-fx" aria-hidden="true">
+            <span class="sizzle-spark"></span>
+            <span class="sizzle-spark"></span>
+          </div>
+
+          <!-- Right Soy Milk Barrel Badge -->
+          <button class="counter-badge counter-badge-soymilk" id="counter-soymilk-badge" title="热豆浆库存">
+            <span class="badge-icon-wrap" id="counter-soymilk-icon"></span>
+            <span class="badge-count-pill" id="counter-soymilk-count">×2</span>
+          </button>
+        </div>
+
+        <!-- Customer Counter Queue (3 slots + VIP overlay) -->
+        <div class="customers-layer" id="customers-layer"></div>
+
+        <!-- Courtyard Diners Layer (Tables) -->
+        <div class="diners-layer" id="diners-layer"></div>
+
+        <!-- Sleeping Cat -->
+        <button class="cat-actor" id="cat-actor" title="招财大橘（点我摸摸）" aria-label="摸摸橘猫">
+          <img src="assets/char-cat.png" alt="睡觉的橘猫" />
+          <span class="cat-zzz" aria-hidden="true">zZ</span>
+        </button>
+
+        <!-- Ambient Sidewalk Pedestrians -->
+        <div class="street-walkers-layer" id="street-walkers-layer"></div>
+
+        <!-- Floating Score / Coin Popups -->
+        <div class="fx-layer" id="fx-layer"></div>
+      </div>
+
+      <!-- Top HUD -->
+      <header class="top-hud">
+        <div class="money-pill" id="money-pill" title="点击查看经营账本">
+          <div class="money-icon-circle" id="hud-coin-icon"></div>
+          <div class="money-text-group">
+            <div class="money-value" id="money-display">94.86万</div>
+            <div class="income-rate" id="income-display">+330.0 元/秒</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="pill-btn attract-btn" id="attract-btn" title="招揽更多顾客">
+            <span class="btn-icon-svg" id="icon-flame"></span>
+            <span>招揽</span>
+            <span class="attract-cooldown-bar" id="attract-cooldown-bar"></span>
+          </button>
+
+          <button class="pill-btn boost-btn" id="boost-btn" title="开启双倍收益加速">
+            <span class="btn-icon-svg" id="icon-bolt"></span>
+            <span id="boost-label">×2</span>
+            <span class="boost-timer-bar" id="boost-timer-bar"></span>
+          </button>
+
+          <button class="round-icon-btn sound-btn" id="sound-btn" title="开关音效" aria-label="开关音效">
+            <span class="btn-icon-svg" id="icon-sound"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Left & Right Floating Side Menu Buttons -->
+      <aside class="side-menu side-menu-left">
+        <button class="side-tile-btn" data-modal="dishes" id="btn-dishes">
+          <span class="red-dot" id="dot-dishes"></span>
+          <span class="side-tile-icon" id="icon-dishes"></span>
+          <span class="side-tile-label">菜品</span>
+        </button>
+        <button class="side-tile-btn" data-modal="staff" id="btn-staff">
+          <span class="red-dot" id="dot-staff"></span>
+          <span class="side-tile-icon" id="icon-staff"></span>
+          <span class="side-tile-label">店员</span>
+        </button>
+      </aside>
+
+      <aside class="side-menu side-menu-right">
+        <button class="side-tile-btn" data-modal="shop" id="btn-shop">
+          <span class="red-dot" id="dot-shop"></span>
+          <span class="side-tile-icon" id="icon-shop"></span>
+          <span class="side-tile-label">店面</span>
+        </button>
+        <button class="side-tile-btn" data-modal="neighbors" id="btn-neighbors">
+          <span class="red-dot" id="dot-neighbors"></span>
+          <span class="side-tile-icon" id="icon-neighbors"></span>
+          <span class="side-tile-label">街坊</span>
+        </button>
+      </aside>
+
+      <!-- VIP Critic Banner on Awning -->
+      <button class="vip-banner" id="vip-banner">
+        <span class="vip-sparkle">✨</span>
+        <span class="vip-banner-text" id="vip-banner-text">微服私访的必吃榜评委来啦 · 点击接待</span>
+      </button>
+
+      <!-- Bottom Cooking & Serving Deck -->
+      <footer class="bottom-deck">
+        <!-- Seasoning / Condiment Floating Pills -->
+        <div class="seasoning-row" id="seasoning-row">
+          <button class="seasoning-pill active" data-seasoning="salty" id="pill-salty">
+            <span class="seasoning-icon" id="icon-salty"></span>
+            <span>咸卤</span>
+          </button>
+          <button class="seasoning-pill" data-seasoning="sweet" id="pill-sweet">
+            <span class="seasoning-icon" id="icon-sweet"></span>
+            <span>甜糖</span>
+          </button>
+          <button class="seasoning-pill scallion-pill hidden-until-active" id="pill-scallion" title="切换煎饼加葱/免葱">
+            <span class="seasoning-icon" id="icon-scallion-toggle"></span>
+            <span id="scallion-toggle-label">加葱</span>
+          </button>
+        </div>
+
+        <!-- Station Action Dock -->
+        <div class="station-dock" id="station-dock">
+          <button class="station-card is-ready" data-station="steamer" id="card-steamer">
+            <span class="station-count-badge" id="badge-steamer">×1</span>
+            <div class="station-icon" id="icon-station-steamer"></div>
+            <div class="station-title">蒸笼</div>
+            <div class="station-sub" id="sub-steamer">备好×1</div>
+          </button>
+
+          <button class="station-card" data-station="tofu" id="card-tofu">
+            <div class="station-icon" id="icon-station-tofu"></div>
+            <div class="station-title">豆腐脑</div>
+            <div class="station-sub" id="sub-tofu">点我舀</div>
+          </button>
+
+          <button class="station-card" data-station="griddle" id="card-griddle">
+            <div class="station-icon" id="icon-station-griddle"></div>
+            <div class="station-title">铁板</div>
+            <div class="station-sub" id="sub-griddle">点我摊</div>
+            <div class="cook-progress-track"><div class="cook-progress-fill" id="progress-griddle"></div></div>
+          </button>
+
+          <button class="station-card" data-station="jianbing" id="card-jianbing">
+            <span class="station-count-badge hidden" id="badge-jianbing">葱</span>
+            <div class="station-icon" id="icon-station-jianbing"></div>
+            <div class="station-title">煎饼盘</div>
+            <div class="station-sub" id="sub-jianbing">空盘</div>
+          </button>
+
+          <button class="station-card is-ready" data-station="soymilk" id="card-soymilk">
+            <span class="station-count-badge" id="badge-soymilk">×2</span>
+            <div class="station-icon" id="icon-station-soymilk"></div>
+            <div class="station-title">热豆浆</div>
+            <div class="station-sub" id="sub-soymilk">点我上餐!</div>
+          </button>
+
+          <button class="station-card station-trash" data-station="trash" id="card-trash" title="清理工作台">
+            <div class="station-icon" id="icon-station-trash"></div>
+            <div class="station-title">清理</div>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Toast Feedback -->
+      <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+      <!-- Modal Drawer Overlay -->
+      <div class="modal-backdrop hidden" id="modal-backdrop">
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="modal-title-icon" id="modal-title-icon"></span>
+              <h2 class="modal-title" id="modal-title">标题</h2>
+            </div>
+            <button class="modal-close-btn" id="modal-close-btn" aria-label="关闭">✕</button>
+          </div>
+          <div class="modal-body" id="modal-body"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
